@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio virtual de fuerzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Archivo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y escolar, como una mesa de laboratorio bien ordenada
+   IDEA: el cuaderno de laboratorio con el montaje dibujado al lado
+   PICTURE: el soporte con el muelle y la lupa sobre la regla; imanes y brújula
+   COLOUR and TYPE: blanco de laboratorio, rojo polo N / azul polo S, latón; Archivo + Atkinson Hyperlegible
+   LAYOUT: banda roja con pestañas, montaje grande a la izquierda y mandos a la derecha */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#15171b);--card:light-dark(#ffffff,#1e2127);--ink:light-dark(#1b1d22,#eceae4);--mute:light-dark(#5c6068,#a3a7ae);
+--line:light-dark(#d9d6cf,#363a42);--red:#c62828;--redk:light-dark(#b3261e,#7d1a15);--blue:#1f5fbf;--brass:light-dark(#a06a1c,#d9a24a);
+--wood:light-dark(#efe3c8,#3a3226);--ruler:light-dark(#f7e9a8,#4a4225);--steel:light-dark(#8a9099,#9aa1ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.top{background:var(--redk);color:#fff;padding-bottom:0}
+.top h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
+.top p{margin:.4em 0 1.1em;opacity:.9}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:700;background:rgba(255,255,255,.14);min-height:44px}
+.tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative}
+svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:14px}
+label{font-weight:700;display:block;margin-bottom:6px}
+input[type=number]{font:inherit;font-size:16px;padding:10px 12px;width:7em;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
+select{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,.tabs a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.big{font-family:Archivo,sans-serif;font-size:clamp(28px,4vw,40px);font-weight:800;white-space:nowrap}
+.note{color:var(--mute);font-size:14px}
+.steps{margin:0;padding-left:1.3em}.steps li{margin:.25em 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card h3{font-size:20px;margin-bottom:10px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--mute)}
+.lupa{max-width:280px;margin:0 auto}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.lab,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Laboratorio virtual de fuerzas</h1>
+<p>Física y Química · 3.º ESO · Prácticas 5 y 6</p>
+<nav class="tabs"><a href="#hooke" id="t-hooke">Práctica 5 · Ley de Hooke</a><a href="#imanes" id="t-imanes">Práctica 6 · Fuerzas eléctricas y magnéticas</a></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section class="view" id="v-hooke">
+<div class="lab">
+ <div class="card fig"><svg id="spring" viewBox="0 0 400 620" role="img" aria-label="Muelle colgado de un soporte junto a una regla"></svg></div>
+ <div class="ctl">
+  <div class="card">
+   <label for="nl">1. Escribe tu número de lista</label>
+   <div class="row"><input id="nl" type="number" min="1" max="40" inputmode="numeric" placeholder="Nº"><button class="pri" id="asig">Coger mi muelle</button></div>
+   <p class="note" id="msg">Cada número de lista tiene su propio muelle. Usa siempre el tuyo.</p>
+  </div>
+  <div class="card">
+   <label>2. Cuelga masas</label>
+   <div class="row"><button id="menos" disabled>− 50 g</button><span class="big" id="masa">0 g</span><button id="mas" disabled>+ 50 g</button></div>
+   <div class="row" style="margin-top:10px"><button id="rep" disabled>Descolgar y volver a colgar</button></div>
+   <p class="note">Repite cada medida 2 veces con el botón de arriba: el muelle no siempre se queda exactamente en el mismo sitio.</p>
+  </div>
+  <div class="card">
+   <label>3. Lee la regla con la lupa</label>
+   <div class="lupa"><svg id="lupa" viewBox="0 0 260 260" role="img" aria-label="Vista ampliada de la regla junto a la marca roja"></svg></div>
+   <p class="note">La línea roja marca el final del muelle. Anota la longitud x en cm con una cifra decimal (milímetros).</p>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="view" id="v-imanes">
+<p style="margin-top:0">Haz las cuatro experiencias. Cambia la distancia y repite: fíjate en qué ocurre y anótalo en la tabla de tu informe.</p>
+<div class="grid2">
+ <div class="card"><span class="tag">Experiencia 1</span><h3>Globo frotado y trocitos de papel</h3>
+  <svg id="e1" viewBox="0 0 360 220" role="img" aria-label="Globo y trocitos de papel"></svg>
+  <label for="d1">Distancia del globo a los papeles: <span id="d1v"></span> cm</label><input type="range" id="d1" min="2" max="30" value="20">
+  <div class="row"><button class="pri" id="frota">Frotar con la tela de lana</button><button id="toca">Pasar un paño húmedo</button></div>
+ </div>
+ <div class="card"><span class="tag">Experiencia 2</span><h3>Dos imanes enfrentados</h3>
+  <svg id="e2" viewBox="0 0 360 220" role="img" aria-label="Dos imanes de barra"></svg>
+  <label for="d2">Distancia entre los imanes: <span id="d2v"></span> cm</label><input type="range" id="d2" min="2" max="25" value="10">
+  <div class="row"><button id="gira">Girar el imán de la derecha</button><button class="pri" id="suelta">Soltar el imán</button></div>
+ </div>
+ <div class="card"><span class="tag">Experiencia 3</span><h3>Imán y objetos cotidianos</h3>
+  <svg id="e3" viewBox="0 0 360 220" role="img" aria-label="Imán y un objeto"></svg>
+  <label for="obj">Objeto</label>
+  <select id="obj"><option value="clip">Clip de acero</option><option value="clavo">Clavo de hierro</option><option value="cent">Moneda de 1 céntimo</option><option value="alu">Bolita de papel de aluminio</option><option value="goma">Goma de borrar</option><option value="lapiz">Lápiz de madera</option></select>
+  <label for="d3" style="margin-top:10px">Distancia al imán: <span id="d3v"></span> cm</label><input type="range" id="d3" min="1" max="20" value="12">
+ </div>
+ <div class="card"><span class="tag">Experiencia 4</span><h3>Brújula junto a un imán</h3>
+  <svg id="e4" viewBox="0 0 360 220" role="img" aria-label="Brújula e imán"></svg>
+  <label for="d4">Distancia del imán a la brújula: <span id="d4v"></span> cm</label><input type="range" id="d4" min="4" max="40" value="40">
+  <div class="row"><button id="gira4">Girar el imán</button></div>
+ </div>
+</div>
+</section>
+
+<footer style="margin-top:28px">Simulación con fines didácticos. Los muelles se asignan por número de lista. g = 9,8 N/kg.</footer>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- rutas ---------- */
+const show=()=>{const v=location.hash==='#imanes'?'imanes':'hooke';
+ for(const k of ['hooke','imanes']){$('v-'+k).classList.toggle('on',k===v);$('t-'+k).setAttribute('aria-current',k===v)}};
+addEventListener('hashchange',show);show();
+
+/* ---------- Práctica 5: muelle ---------- */
+const kOf=n=>10+((n*7)%23);            // N/m
+const x0Of=n=>10+(n%4)*2;              // cm
+const PX=10, TOP=70;                   // 10 unidades por cm; 0 cm de la regla en y=70
+let n=0,k=0,x0=12,m=0,xNow=12,xTarget=12,anim=null;
+const sp=$('spring'),lp=$('lupa');
+function drawSpring(){
+ const yEnd=TOP+xNow*PX, coils=16, top=TOP+12, bot=yEnd-10;
+ let p=`M150 ${TOP} L150 ${top}`;
+ for(let i=0;i<coils;i++){const y1=top+(bot-top)*(i+.25)/coils,y2=top+(bot-top)*(i+.75)/coils;p+=` L${i%2?136:164} ${y1} L${i%2?164:136} ${y2}`}
+ p+=` L150 ${bot} L150 ${yEnd}`;
+ let ticks='';for(let c=0;c<=50;c++){const y=TOP+c*PX;ticks+=`<line x1="250" x2="${c%5?262:270}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="${c%5?1:1.6}"/>`;if(c%5===0)ticks+=`<text x="276" y="${y+5}" font-size="14" fill="var(--ink)">${c}</text>`}
+ const nd=Math.round(m/50);let pes='';for(let i=0;i<nd;i++)pes+=`<rect x="122" y="${yEnd+14+i*15}" width="56" height="13" rx="3" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/>`;
+ if(nd)pes=`<line x1="150" y1="${yEnd}" x2="150" y2="${yEnd+14}" stroke="var(--ink)" stroke-width="2"/>`+pes+`<text x="186" y="${yEnd+26}" font-size="13" fill="var(--mute)">${m} g</text>`;
+ sp.innerHTML=`<rect x="20" y="590" width="360" height="22" rx="4" fill="var(--wood)" stroke="var(--line)"/>
+ <rect x="40" y="40" width="10" height="552" fill="var(--steel)"/><rect x="40" y="40" width="130" height="12" fill="var(--steel)"/>
+ <rect x="242" y="52" width="70" height="530" fill="var(--ruler)" stroke="var(--brass)"/>${ticks}
+ <text x="258" y="602" font-size="12" fill="var(--mute)">cm</text>
+ <path d="${p}" fill="none" stroke="var(--brass)" stroke-width="3" stroke-linejoin="round"/>
+ <line x1="150" y1="${yEnd}" x2="258" y2="${yEnd}" stroke="var(--red)" stroke-width="2"/>${pes}
+ ${n?`<text x="62" y="30" font-size="15" font-weight="700" fill="var(--ink)">Muelle nº ${n}</text>`:''}`;
+ drawLupa();
+}
+function drawLupa(){
+ const S=70,c=130,mm=[];let t='';
+ const from=Math.floor((xNow-2)*10),to=Math.ceil((xNow+2)*10);
+ for(let q=from;q<=to;q++){if(q<0||q>500)continue;const y=c+(q/10-xNow)*S;const L=q%10===0?70:q%5===0?50:32;
+  t+=`<line x1="70" x2="${70+L}" y1="${y}" y2="${y}" stroke="#222" stroke-width="${q%10===0?2.4:1.3}"/>`;
+  if(q%10===0)t+=`<text x="${70+L+8}" y="${y+8}" font-size="24" font-weight="700" fill="#222">${q/10}</text>`}
+ lp.innerHTML=`<defs><clipPath id="cl"><circle cx="130" cy="130" r="120"/></clipPath></defs>
+ <g clip-path="url(#cl)"><rect width="260" height="260" fill="#f7e9a8"/>${t}<line x1="0" x2="260" y1="${c}" y2="${c}" stroke="#c62828" stroke-width="2.5"/></g>
+ <circle cx="130" cy="130" r="120" fill="none" stroke="var(--ink)" stroke-width="6"/>`;
+}
+function hang(newRandom){
+ const dx=m?m/1000*9.8/k*100:0;                 // cm
+ const noise=m&&newRandom!==false?(Math.random()*.3-.15):0;
+ xTarget=x0+dx+noise;const start=newRandom==='drop'?x0:xNow,t0=performance.now();
+ cancelAnimationFrame(anim);
+ if(RM){xNow=xTarget;drawSpring();return}
+ const step=t=>{const s=(t-t0)/1000;xNow=xTarget+(start-xTarget)*Math.exp(-s/.45)*Math.cos(s*11);drawSpring();if(s<2.6)anim=requestAnimationFrame(step);else{xNow=xTarget;drawSpring()}};
+ anim=requestAnimationFrame(step);
+}
+const setM=v=>{m=Math.max(0,Math.min(300,v));$('masa').textContent=m+' g';$('menos').disabled=m===0;$('mas').disabled=m===300;$('rep').disabled=m===0;hang()};
+$('asig').onclick=()=>{const v=parseInt($('nl').value,10);
+ if(!(v>=1&&v<=40)){$('msg').textContent='Escribe un número de lista entre 1 y 40.';return}
+ n=v;k=kOf(n);x0=x0Of(n);xNow=x0;$('msg').textContent=`Muelle nº ${n} colgado. Mide primero su longitud natural x₀ sin masas.`;
+ try{localStorage.setItem('nlista',n)}catch(e){}
+ $('mas').disabled=false;setM(0)};
+$('mas').onclick=()=>setM(m+50);$('menos').onclick=()=>setM(m-50);$('rep').onclick=()=>hang('drop');
+try{const s=localStorage.getItem('nlista');if(s)$('nl').value=s}catch(e){}
+drawSpring();
+
+/* ---------- Práctica 6 ---------- */
+const range=(id,f)=>{const r=$(id),o=$(id+'v');const u=()=>{o.textContent=r.value;f()};r.oninput=u;u()};
+// Exp 1
+let q=0;const paps=[...Array(9)].map((_,i)=>({x:250+(i%3)*30+(i*7%11),thr:.6+i*.35,up:0}));
+function e1(){const d=+$('d1').value,bx=225-d*5.5;
+ const minus=[...Array(q*2)].map((_,i)=>`<text x="${bx-22+(i%4)*12}" y="${70+Math.floor(i/4)*16}" font-size="15" font-weight="700" fill="#fff">−</text>`).join('');
+ const pp=paps.map((p,i)=>{const f=q*45/(d*d),on=f>p.thr;const tx=on?bx+28+(i%3)*6:p.x,ty=on?80+(i%4)*12:182-(i%2)*3;
+  return `<rect x="${tx}" y="${ty}" width="12" height="8" rx="1" fill="var(--card)" stroke="var(--mute)" transform="rotate(${i*23} ${tx+6} ${ty+4})" style="transition:all .5s"/>`}).join('');
+ $('e1').innerHTML=`<rect x="0" y="192" width="360" height="28" fill="var(--wood)"/>
+ <line x1="${bx}" y1="125" x2="${bx-10}" y2="190" stroke="var(--mute)"/>
+ <ellipse cx="${bx}" cy="75" rx="38" ry="50" fill="var(--red)"/><ellipse cx="${bx-12}" cy="55" rx="8" ry="14" fill="#fff" opacity=".35"/>${minus}${pp}
+ <text x="12" y="22" font-size="13" fill="var(--mute)">Frotado: ${q} ${q===1?'vez':'veces'}</text>`}
+range('d1',e1);$('frota').onclick=()=>{q=Math.min(5,q+1);e1()};$('toca').onclick=()=>{q=0;e1()};
+// Exp 2
+let flip=false,pos=null,an2=null;
+const bar=(x,y,l,r,w=110)=>`<rect x="${x}" y="${y}" width="${w/2}" height="34" fill="${l==='N'?'var(--red)':'var(--blue)'}"/><rect x="${x+w/2}" y="${y}" width="${w/2}" height="34" fill="${r==='N'?'var(--red)':'var(--blue)'}"/>
+ <text x="${x+w/4}" y="${y+23}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${l}</text><text x="${x+3*w/4}" y="${y+23}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${r}</text>`;
+function e2(){const d=pos??+$('d2').value,xr=120+d*7;
+ const L=flip?'N':'S',R=flip?'S':'N';
+ $('e2').innerHTML=`<rect x="0" y="150" width="360" height="70" fill="var(--wood)"/>${bar(8,100,'N','S')}
+ <rect x="${xr-4}" y="134" width="${Math.min(118,360-xr+4)}" height="14" rx="3" fill="var(--steel)"/><circle cx="${xr+18}" cy="150" r="7" fill="var(--ink)"/><circle cx="${xr+92}" cy="150" r="7" fill="var(--ink)"/>
+ ${bar(xr,100,L,R)}
+ <text x="12" y="30" font-size="13" fill="var(--mute)">El imán de la derecha está sobre un carrito con ruedas.</text>`}
+range('d2',()=>{pos=null;cancelAnimationFrame(an2);e2()});
+$('gira').onclick=()=>{flip=!flip;pos=null;e2()};
+$('suelta').onclick=()=>{const d0=pos??+$('d2').value;if(d0>12){pos=d0;e2();return}
+ const attract=flip;const goal=attract?0:Math.min(25,d0+10);
+ if(RM){pos=goal;e2();return}let d=d0;
+ const st=()=>{d+= (goal-d)*.12;if(Math.abs(goal-d)<.05)d=goal;pos=d;e2();if(d!==goal)an2=requestAnimationFrame(st)};st()};
+// Exp 3
+const OBJ={clip:1,clavo:1,cent:1,alu:0,goma:0,lapiz:0};
+const draw3={clip:(x)=>`<path d="M${x} 168 h22 a6 6 0 0 0 0-12 h-18 a4 4 0 0 0 0 8 h14" fill="none" stroke="var(--steel)" stroke-width="2.6"/>`,
+ clavo:(x)=>`<rect x="${x}" y="161" width="40" height="5" fill="var(--steel)"/><rect x="${x-3}" y="156" width="4" height="15" fill="var(--steel)"/>`,
+ cent:(x)=>`<circle cx="${x+11}" cy="162" r="11" fill="#b8642e" stroke="#8a4520"/><text x="${x+11}" y="167" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">1</text>`,
+ alu:(x)=>`<circle cx="${x+11}" cy="160" r="11" fill="#c9ccd1" stroke="#9aa0a8"/>`,
+ goma:(x)=>`<rect x="${x}" y="152" width="34" height="18" rx="3" fill="#f2a7b5"/><rect x="${x+18}" y="152" width="16" height="18" fill="#5b8fd6"/>`,
+ lapiz:(x)=>`<rect x="${x}" y="158" width="44" height="9" fill="#e8b83a"/><path d="M${x+44} 158 l10 4.5 l-10 4.5z" fill="#d9c29a"/>`};
+function e3(){const o=$('obj').value,d=+$('d3').value,stick=OBJ[o]&&d<=5;const x=stick?122:126+d*10;
+ $('e3').innerHTML=`<rect x="0" y="172" width="360" height="48" fill="var(--wood)"/>
+ <rect x="10" y="145" width="56" height="26" fill="var(--red)"/><rect x="66" y="145" width="56" height="26" fill="var(--blue)"/>
+ <text x="38" y="164" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">N</text><text x="94" y="164" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">S</text>
+ <text x="12" y="30" font-size="13" fill="var(--mute)">Mueve el objeto con la barra de distancia.</text>
+ ${draw3[o](x)}`}
+range('d3',e3);$('obj').onchange=e3;
+// Exp 4
+let flip4=false;
+function e4(){const d=+$('d4').value,B=2400/(d*d*d),dir=flip4?1:-1;  // campo apunta lejos del N
+ const bx=dir*B,by=1,ang=Math.atan2(bx,by)*180/Math.PI;const mx=180+d*3.6;
+ const L=flip4?'S':'N',R=flip4?'N':'S';
+ $('e4').innerHTML=`<rect x="0" y="0" width="360" height="220" fill="none"/>
+ <circle cx="110" cy="110" r="68" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><circle cx="110" cy="110" r="60" fill="none" stroke="var(--line)"/>
+ <text x="110" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">N</text><text x="110" y="170" text-anchor="middle" font-size="13" fill="var(--mute)">S</text>
+ <text x="58" y="115" text-anchor="middle" font-size="13" fill="var(--mute)">O</text><text x="162" y="115" text-anchor="middle" font-size="13" fill="var(--mute)">E</text>
+ <g transform="rotate(${ang.toFixed(1)} 110 110)" style="transition:transform .6s"><path d="M110 64 L118 110 L102 110 Z" fill="var(--red)"/><path d="M110 156 L118 110 L102 110 Z" fill="var(--steel)"/></g>
+ <circle cx="110" cy="110" r="4" fill="var(--ink)"/>
+ ${bar(mx,93,L,R,100)}
+ `}
+range('d4',e4);$('gira4').onclick=()=>{flip4=!flip4;e4()};
+}
+</script>
+</body>
+</html>
